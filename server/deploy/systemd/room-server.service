@@ -1,0 +1,20 @@
+[Unit]
+Description=Laobengjia WebSocket Room Server
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/laobengjia/room-server
+ExecStart=/opt/laobengjia/room-server/room-server
+Restart=always
+RestartSec=3
+Environment=ROOM_SERVER_ADDR=127.0.0.1:8080
+Environment=ROOM_ALLOWED_ORIGIN=*
+Environment=ROOM_TTL_SECONDS=600
+Environment=ROOM_DISCONNECT_SECONDS=10
+Environment=ROOM_WRITE_SECONDS=5
+Environment=ROOM_PAYLOAD_LIMIT=2048
+
+[Install]
+WantedBy=multi-user.target

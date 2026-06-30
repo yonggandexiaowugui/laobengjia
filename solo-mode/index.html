@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>老绷家 - 绷住不笑挑战</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 首页 -->
+  <div id="home-screen" class="screen active">
+    <div class="container">
+      <h1 class="title">老绷家</h1>
+      <p class="subtitle">绷住不笑挑战</p>
+      
+      <div class="stats-card">
+        <div class="stat-item">
+          <span class="stat-value" id="total-count">0</span>
+          <span class="stat-label">总挑战</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="success-count">0</span>
+          <span class="stat-label">成功</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="best-streak">0</span>
+          <span class="stat-label">最长连绷</span>
+        </div>
+      </div>
+      
+      <div class="title-display">
+        <span class="title-icon">👑</span>
+        <span id="current-title">萌新玩家</span>
+      </div>
+      
+      <button class="btn btn-primary" id="start-btn">开始挑战</button>
+      <button class="btn btn-secondary" id="battle-btn" style="margin-top: 12px;">好友对战</button>
+      
+      <p class="privacy-text">🔒 摄像头数据仅本地AI识别，不上传、不存储、不收集</p>
+    </div>
+  </div>
+  
+  <!-- 准备页 -->
+  <div id="ready-screen" class="screen">
+    <div class="container">
+      <h2 class="screen-title">准备挑战</h2>
+      
+      <div class="video-container">
+        <video id="camera-preview" autoplay playsinline muted></video>
+        <canvas id="overlay-canvas"></canvas>
+        <div class="loading-overlay" id="loading-overlay">
+          <div class="spinner"></div>
+          <p>正在加载AI模型...</p>
+        </div>
+      </div>
+      
+      <div class="calibration-status" id="calibration-status">
+        <p>请保持正常表情，AI正在校准...</p>
+        <div class="progress-bar">
+          <div class="progress-fill" id="calibration-progress"></div>
+        </div>
+      </div>
+      
+      <button class="btn btn-secondary" id="back-btn">返回</button>
+    </div>
+  </div>
+  
+  <!-- 挑战页 -->
+  <div id="challenge-screen" class="screen">
+    <div class="container">
+      <div class="challenge-header">
+        <div class="timer-display">
+          <span id="timer-value">30</span>
+          <span class="timer-unit">秒</span>
+        </div>
+        <div class="smile-meter">
+          <div class="meter-label">微笑指数</div>
+          <div class="meter-bar">
+            <div class="meter-fill" id="smile-fill"></div>
+          </div>
+          <div class="meter-value" id="smile-value">0%</div>
+        </div>
+      </div>
+      
+      <div class="video-container challenge-video">
+        <video id="challenge-video" autoplay playsinline muted></video>
+        <canvas id="challenge-overlay"></canvas>
+      </div>
+      
+      <div class="expression-feedback" id="expression-feedback">
+        正常绷脸
+      </div>
+      
+      <button class="btn btn-danger" id="give-up-btn">放弃挑战</button>
+    </div>
+  </div>
+  
+  <!-- 结果页 -->
+  <div id="result-screen" class="screen">
+    <div class="container">
+      <div class="result-icon" id="result-icon">🎉</div>
+      <h2 class="result-title" id="result-title">挑战成功！</h2>
+      <p class="result-message" id="result-message">这张脸稳得像冰箱里的西瓜。</p>
+      
+      <div class="result-stats">
+        <div class="result-stat">
+          <span class="result-stat-value" id="result-duration">0</span>
+          <span class="result-stat-label">坚持秒数</span>
+        </div>
+      </div>
+      
+      <button class="btn btn-primary" id="retry-btn">再来一局</button>
+      <button class="btn btn-secondary" id="home-btn">返回首页</button>
+    </div>
+  </div>
+  
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast"></div>
+  
+  <script src="app-v2.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>调试页面</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a2e; color: #fff; }
+    video { border: 2px solid #333; border-radius: 8px; max-width: 100%; }
+    .log { background: #0f0f1a; padding: 10px; border-radius: 8px; height: 300px; overflow-y: auto; font-size: 12px; }
+    .btn { padding: 10px 20px; background: #4a9eff; border: none; border-radius: 6px; color: white; cursor: pointer; }
+    .btn:hover { background: #3a8eff; }
+  </style>
+</head>
+<body>
+  <h1>人脸检测调试</h1>
+  
+  <video id="video" autoplay playsinline muted></video>
+  <br><br>
+  
+  <button class="btn" onclick="startTest()">开始测试</button>
+  <button class="btn" onclick="stopTest()">停止测试</button>
+  
+  <h3>日志：</h3>
+  <div class="log" id="log"></div>
+
+  <script>
+    const logDiv = document.getElementById('log');
+    const video = document.getElementById('video');
+    let faceDetector = null;
+    let detectionInterval = null;
+
+    function addLog(msg) {
+      const p = document.createElement('p');
+      p.textContent = `${new Date().toLocaleTimeString()} - ${msg}`;
+      logDiv.appendChild(p);
+      logDiv.scrollTop = logDiv.scrollHeight;
+      console.log(msg);
+    }
+
+    async function startCamera() {
+      addLog('启动摄像头...');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false,
+        });
+        video.srcObject = stream;
+        addLog('摄像头启动成功');
+        return stream;
+      } catch (e) {
+        addLog('摄像头启动失败: ' + e.message);
+        return null;
+      }
+    }
+
+    async function loadFaceDetection() {
+      addLog('加载 TensorFlow.js...');
+
+      const loadScript = (src) => new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Failed: ' + src));
+        document.head.appendChild(s);
+      });
+
+      await loadScript('https://unpkg.com/@tensorflow/tfjs-core@4.14.0/dist/tf-core.min.js');
+      addLog('tf-core loaded');
+      await loadScript('https://unpkg.com/@tensorflow/tfjs-converter@4.14.0/dist/tf-converter.min.js');
+      addLog('tf-converter loaded');
+      await loadScript('https://unpkg.com/@tensorflow/tfjs-backend-webgl@4.14.0/dist/tf-backend-webgl.min.js');
+      addLog('tf-backend-webgl loaded');
+      await loadScript('https://unpkg.com/@tensorflow-models/face-landmarks-detection@1.0.5/dist/face-landmarks-detection.js');
+      addLog('face-landmarks-detection loaded');
+
+      addLog('初始化检测器...');
+      try {
+        const faceLandmarksDetection = window.faceLandmarksDetection;
+        addLog('faceLandmarksDetection object:', typeof faceLandmarksDetection);
+        addLog('SupportedModels:', JSON.stringify(faceLandmarksDetection?.SupportedModels));
+
+        faceDetector = await faceLandmarksDetection.createDetector(
+          faceLandmarksDetection.SupportedModels.MediaPipeFaceMesh,
+          {
+            runtime: 'tfjs',
+            refineLandmarks: true,
+            maxFaces: 1,
+          }
+        );
+        addLog('检测器初始化成功');
+        return true;
+      } catch (e) {
+        addLog('检测器初始化失败: ' + e.message);
+        return false;
+      }
+    }
+
+    async function startTest() {
+      addLog('=== 开始测试 ===');
+      
+      const stream = await startCamera();
+      if (!stream) return;
+      
+      const loaded = await loadFaceDetection();
+      if (!loaded) return;
+      
+      addLog('开始检测循环...');
+      detectionInterval = setInterval(async () => {
+        if (!faceDetector) return;
+        
+        try {
+          const faces = await faceDetector.estimateFaces(video);
+          if (!faces || faces.length === 0) {
+            addLog('未检测到人脸');
+            return;
+          }
+          
+          const face = faces[0];
+          addLog(`检测到人脸 - scaledMesh: ${face.scaledMesh?.length}, keypoints: ${face.keypoints?.length}`);
+          
+          if (face.scaledMesh) {
+            addLog(`关键点数据: ${JSON.stringify(face.scaledMesh[0])}`);
+            addLog(`鼻尖坐标: ${JSON.stringify(face.scaledMesh[1])}`);
+            addLog(`左嘴角坐标: ${JSON.stringify(face.scaledMesh[61])}`);
+            addLog(`右嘴角坐标: ${JSON.stringify(face.scaledMesh[291])}`);
+          }
+        } catch (e) {
+          addLog('检测错误: ' + e.message);
+        }
+      }, 1000);
+    }
+
+    function stopTest() {
+      if (detectionInterval) {
+        clearInterval(detectionInterval);
+        detectionInterval = null;
+      }
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+      }
+      addLog('测试已停止');
+    }
+  </script>
+</body>
+</html>

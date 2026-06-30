@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>老绷家 - 绷住不笑挑战</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #F6F8FF;
+      --card: rgba(255, 255, 255, 0.88);
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-tertiary: #94A3B8;
+      --accent: #6366F1;
+      --accent-light: #818CF8;
+      --success: #10B981;
+      --danger: #F43F5E;
+      --warning: #F59E0B;
+      --shadow: rgba(15, 23, 42, 0.12);
+      --radius: 24px;
+      --btn-radius: 18px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 品牌区 */
+    .brand {
+      text-align: center;
+      margin-top: 48px;
+    }
+
+    .brand-icon {
+      font-size: 56px;
+      line-height: 1;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .title {
+      font-size: 48px;
+      font-weight: 800;
+      text-align: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 16px;
+      margin-top: 8px;
+    }
+
+    /* 模式卡片 */
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .mode-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: 0 8px 32px var(--shadow);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.25s ease;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(99, 102, 241, 0.2);
+      border-color: rgba(99, 102, 241, 0.2);
+    }
+
+    .mode-card:active {
+      transform: translateY(-2px);
+    }
+
+    .mode-icon {
+      font-size: 40px;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      flex-shrink: 0;
+    }
+
+    .mode-icon.solo {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(129, 140, 248, 0.12));
+    }
+
+    .mode-icon.battle {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.12), rgba(251, 113, 133, 0.12));
+    }
+
+    .mode-icon.shop {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(251, 191, 36, 0.12));
+    }
+
+    .mode-icon.rank {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(251, 191, 36, 0.12));
+    }
+
+    .mode-card.coming-soon {
+      cursor: default;
+      opacity: 0.65;
+      position: relative;
+    }
+
+    .mode-card.coming-soon:hover {
+      transform: none;
+      box-shadow: 0 8px 32px var(--shadow);
+      border-color: transparent;
+    }
+
+    .coming-soon-badge {
+      position: absolute;
+      top: -8px;
+      right: -4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: linear-gradient(135deg, var(--warning), #F97316);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+    }
+
+    .mode-body {
+      flex: 1;
+    }
+
+    .mode-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mode-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .mode-arrow {
+      color: var(--accent);
+      font-size: 24px;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .mode-card:hover .mode-arrow {
+      transform: translateX(4px);
+    }
+
+    /* 特色标签 */
+    .features {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+
+    /* 统计栏 */
+    .stats-bar {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .stats-bar .stat-value {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stats-loading {
+      color: var(--text-tertiary);
+    }
+
+    .feature-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--card);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .feature-tag span {
+      font-size: 15px;
+    }
+
+    .privacy-text {
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      margin-top: auto;
+      padding-bottom: 24px;
+      padding-top: 32px;
+    }
+
+    /* 响应式 */
+    @media (max-width: 420px) {
+      .title { font-size: 36px; }
+      .brand-icon { font-size: 44px; }
+      .mode-card { padding: 18px 16px; }
+      .mode-icon { font-size: 32px; width: 48px; height: 48px; }
+      .mode-name { font-size: 18px; }
+    }
+
+    /* ── 打赏浮窗 ── */
+    .donate-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+      cursor: pointer;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: donate-pulse 2.4s ease-in-out infinite;
+    }
+
+    .donate-fab:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px rgba(255, 107, 107, 0.55);
+    }
+
+    .donate-fab:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes donate-pulse {
+      0%, 100% { box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4); }
+      50% { box-shadow: 0 6px 28px rgba(255, 107, 107, 0.65); }
+    }
+
+    .donate-fab-tooltip {
+      position: absolute;
+      right: 60px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .donate-fab:hover .donate-fab-tooltip {
+      opacity: 1;
+    }
+
+    .donate-modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 24px;
+      animation: mask-fade 0.2s ease-out;
+    }
+
+    @keyframes mask-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .donate-modal {
+      position: relative;
+      background: #fff;
+      border-radius: 24px;
+      max-width: 420px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px 24px 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      animation: modal-pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modal-pop {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .donate-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-secondary);
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donate-modal-close:hover {
+      background: rgba(15, 23, 42, 0.12);
+    }
+
+    .donate-modal-header {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .donate-modal-icon {
+      font-size: 36px;
+      margin-bottom: 6px;
+    }
+
+    .donate-modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .donate-modal-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .donate-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 20px 0 16px;
+      background: rgba(99, 102, 241, 0.08);
+      padding: 4px;
+      border-radius: 14px;
+    }
+
+    .donate-tab {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .donate-tab.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+    }
+
+    .donate-qr-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 16px 0;
+    }
+
+    .donate-qr-img {
+      width: 240px;
+      height: 240px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px var(--shadow);
+      background: #f5f5f5;
+      object-fit: contain;
+    }
+
+    .donate-footer {
+      text-align: center;
+      margin-top: 12px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.08);
+      color: var(--text-tertiary);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <div class="container">
+      <div class="brand">
+        <div class="brand-icon">😎</div>
+        <h1 class="title">老绷家</h1>
+        <p class="subtitle">绷住不笑挑战</p>
+      </div>
+
+      <div class="mode-list">
+        <a class="mode-card" id="solo-link">
+          <div class="mode-icon solo">🎯</div>
+          <div class="mode-body">
+            <div class="mode-name">单人练习</div>
+            <div class="mode-desc">30秒绷脸挑战，AI实时检测微笑指数</div>
+          </div>
+          <div class="mode-arrow">›</div>
+        </a>
+
+        <a class="mode-card" id="battle-link">
+          <div class="mode-icon battle">⚔️</div>
+          <div class="mode-body">
+            <div class="mode-name">好友对战</div>
+            <div class="mode-desc">P2P视频对战，看谁先绷不住</div>
+          </div>
+          <div class="mode-arrow">›</div>
+        </a>
+
+        <a class="mode-card" id="shop-link">
+          <div class="mode-icon shop">🛒</div>
+          <div class="mode-body">
+            <div class="mode-name">商城</div>
+            <div class="mode-desc">签到领绷币，购买对战道具</div>
+          </div>
+          <div class="mode-arrow">›</div>
+        </a>
+
+        <div class="mode-card coming-soon">
+          <div class="mode-icon rank">🏆</div>
+          <div class="mode-body">
+            <div class="mode-name">天梯排位</div>
+            <div class="mode-desc">匹配对战，冲击最强绷王</div>
+          </div>
+          <span class="coming-soon-badge">敬请期待</span>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature-tag"><span>🔒</span> 本地AI识别</div>
+        <div class="feature-tag"><span>📹</span> P2P端到端</div>
+        <div class="feature-tag"><span>⚡</span> 实时检测</div>
+      </div>
+
+      <div class="stats-bar" id="stats-bar">
+        <span class="stats-loading">统计加载中...</span>
+      </div>
+
+      <p class="privacy-text">摄像头数据仅本地AI识别，不上传、不存储、不收集</p>
+    </div>
+  </div>
+
+  <!-- 打赏浮窗：右下角圆形按钮 -->
+  <button class="donate-fab" id="donate-fab" aria-label="打赏作者">
+    ☕
+    <span class="donate-fab-tooltip">请作者喝杯咖啡 ☕</span>
+  </button>
+
+  <!-- 打赏弹窗（默认隐藏） -->
+  <div class="donate-modal-mask" id="donate-modal" style="display:none;">
+    <div class="donate-modal" role="dialog" aria-label="打赏作者">
+      <button class="donate-modal-close" id="donate-close" aria-label="关闭">✕</button>
+      <div class="donate-modal-header">
+        <div class="donate-modal-icon">☕</div>
+        <div class="donate-modal-title">感谢您的支持</div>
+        <div class="donate-modal-subtitle">
+          如果这个小游戏给您带来了一点乐趣<br>
+          可以请作者喝杯咖啡，您的支持是持续更新的动力 ☕
+        </div>
+      </div>
+
+      <div class="donate-tabs">
+        <button class="donate-tab active" data-method="wechat">💚 微信支付</button>
+        <button class="donate-tab" data-method="alipay">💙 支付宝</button>
+      </div>
+
+      <div class="donate-tab-content">
+        <div class="donate-qr-wrap" id="qr-wechat">
+          <img class="donate-qr-img" src="./assets/wechat-qr.png" alt="微信收款码" onerror="this.style.background='#fee';this.alt='请将微信收款码放到 ./assets/wechat-qr.png'">
+        </div>
+        <div class="donate-qr-wrap" id="qr-alipay" style="display:none;">
+          <img class="donate-qr-img" src="./assets/alipay-qr.png" alt="支付宝收款码" onerror="this.style.background='#eef';this.alt='请将支付宝收款码放到 ./assets/alipay-qr.png'">
+        </div>
+      </div>
+
+      <div class="donate-footer">
+        每一份支持都弥足珍贵 ♥<br>
+        您的打赏将用于服务器续费与功能开发
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 自动判断开发/生产环境，链接到对应模式
+    (function () {
+      var isDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+      var soloUrl = isDev ? 'http://localhost:3000' : '/solo/'
+      var battleUrl = isDev ? 'http://localhost:5173/' : '/battle/'
+      var shopUrl = isDev ? 'http://localhost:5173/?page=shop' : '/battle/?page=shop'
+      document.getElementById('solo-link').href = soloUrl
+      document.getElementById('battle-link').href = battleUrl
+      document.getElementById('shop-link').href = shopUrl
+    })();
+
+    // 打赏浮窗交互
+    (function () {
+      var fab = document.getElementById('donate-fab')
+      var modal = document.getElementById('donate-modal')
+      var closeBtn = document.getElementById('donate-close')
+      var tabs = document.querySelectorAll('.donate-tab')
+      var qrWechat = document.getElementById('qr-wechat')
+      var qrAlipay = document.getElementById('qr-alipay')
+
+      function openModal() {
+        modal.style.display = 'flex'
+      }
+      function hideModal() {
+        modal.style.display = 'none'
+      }
+
+      fab.addEventListener('click', openModal)
+      closeBtn.addEventListener('click', hideModal)
+      // 点击遮罩关闭
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) hideModal()
+      })
+      // ESC 关闭
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hideModal()
+      })
+
+      // 切换支付方式
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.classList.remove('active') })
+          tab.classList.add('active')
+          var method = tab.getAttribute('data-method')
+          qrWechat.style.display = method === 'wechat' ? 'flex' : 'none'
+          qrAlipay.style.display = method === 'alipay' ? 'flex' : 'none'
+        })
+      })
+    })();
+
+    // 访问统计：上报 + 展示参与人数
+    (function () {
+      var API = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+        ? 'http://localhost:18080' : ''
+
+      // 获取/生成客户端标识（localStorage，跨 session 持久）
+      function getClientId() {
+        var key = 'laobengjia_visitor_id'
+        var id = localStorage.getItem(key)
+        if (!id) {
+          id = crypto.randomUUID ? crypto.randomUUID() : 'v_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36)
+          localStorage.setItem(key, id)
+        }
+        return id
+      }
+
+      var clientId = getClientId()
+
+      // 上报访问
+      fetch(API + '/api/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: clientId })
+      }).catch(function () {})
+
+      // 获取统计并展示
+      fetch(API + '/api/stats')
+        .then(function (r) { return r.json() })
+        .then(function (stats) {
+          var el = document.getElementById('stats-bar')
+          if (stats.uniqueVisitors > 0) {
+            el.innerHTML = '已有 <span class="stat-value">' + stats.uniqueVisitors + '</span> 位玩家参与'
+          } else {
+            el.innerHTML = '你将成为第一位玩家 🎉'
+          }
+        })
+        .catch(function () {
+          document.getElementById('stats-bar').textContent = ''
+        })
+    })()
+  </script>
+</body>
+</html>

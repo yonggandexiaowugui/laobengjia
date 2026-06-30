@@ -1,0 +1,28 @@
+[Unit]
+Description=老绷家 Mock Room Server (Node.js + SQLite)
+After=network.target nginx.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/laobengjia/battle-mode
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=18080
+Environment=DB_PATH=/var/www/laobengjia/data/laobengjia.db
+ExecStart=/usr/bin/node /var/www/laobengjia/battle-mode/mock-server.mjs
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# 安全加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/laobengjia/data
+
+[Install]
+WantedBy=multi-user.target
